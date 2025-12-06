@@ -1,0 +1,31 @@
+{
+  "name": "mobile-automation",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "playwright test",
+    "test:scenario1": "playwright test scenario1",
+    "test:scenario2": "playwright test scenario2",
+    "test:scenario3": "playwright test scenario3",
+    "test:scenario4": "playwright test scenario4",
+    "test:ui": "playwright test --ui",
+    "test:debug": "playwright test --debug",
+    "test:report": "playwright show-report",
+    "appium:start": "appium"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@playwright/test": "^1.56.1",
+    "@types/node": "^24.10.1",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "@appium/support": "^7.0.3",
+    "appium": "^3.1.1",
+    "webdriverio": "^9.20.0"
+  }
+}

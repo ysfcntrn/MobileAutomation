@@ -1,0 +1,222 @@
+/\*\*
+
+- Framework Architecture Documentation
+-
+- This framework integrates Playwright Test with Appium/WebdriverIO
+- to automate native Android applications following the Page Object Model (POM) pattern.
+-
+- ═══════════════════════════════════════════════════════════════════
+- FOLDER STRUCTURE
+- ═══════════════════════════════════════════════════════════════════
+-
+- mobile-automation/
+- ├── config/
+- │ └── androidCaps.ts → Appium capabilities & server config
+- ├── pages/
+- │ ├── BasePage.ts → Shared methods for all page objects
+- │ ├── LoginScreen.ts → Login screen interactions
+- │ ├── ProductsScreen.ts → Products listing screen
+- │ ├── CartScreen.ts → Shopping cart interactions
+- │ └── index.ts → Export all page objects
+- ├── tests/
+- │ ├── scenario1.login.spec.ts
+- │ ├── scenario2.addToCart.spec.ts
+- │ ├── scenario3.removeFromCart.spec.ts
+- │ └── scenario4.checkout.spec.ts
+- ├── fixtures/
+- │ └── testFixtures.ts → Shared driver setup (Playwright fixtures)
+- ├── utils/
+- │ ├── DeviceConnector.ts → Device connection management
+- │ ├── testData.ts → Test users & constants
+- │ ├── helpers.ts → Utility functions
+- │ └── index.ts → Export all utilities
+- └── playwright.config.ts → Playwright test configuration
+-
+- ═══════════════════════════════════════════════════════════════════
+- COMPONENT BREAKDOWN
+- ═══════════════════════════════════════════════════════════════════
+-
+- 1.  DeviceConnector (utils/DeviceConnector.ts)
+- ─────────────────────────────────────────
+- - Manages Appium driver lifecycle
+- - Handles connection with retry logic
+- - Exposes driver instance to fixtures
+- - Implements proper cleanup/teardown
+-
+- Usage:
+- ```
+
+  ```
+- const connector = new DeviceConnector();
+- const driver = await connector.connect();
+- await connector.disconnect();
+- ```
+
+  ```
+-
+- 2.  Playwright Fixtures (fixtures/testFixtures.ts)
+- ───────────────────────────────────────────
+- - Extends Playwright's test object with 'driver' fixture
+- - Called automatically before/after each test
+- - Provides WebdriverIO driver to tests
+- - Handles setup and cleanup
+-
+- Usage in tests:
+- ```
+
+  ```
+- test('My Test', async ({ driver }) => {
+-      const loginScreen = new LoginScreen(driver);
+-      // ... test code
+- });
+- ```
+
+  ```
+-
+- 3.  Page Object Model Classes (pages/)
+- ────────────────────────────────────
+- - BasePage: Base class with common WebdriverIO operations
+- - LoginScreen: Login form interactions
+- - ProductsScreen: Product listing and cart operations
+- - CartScreen: Cart management operations
+-
+- POM Principles:
+- ✓ Store all locators
+- ✓ Encapsulate element interactions
+- ✗ NO assertions (assertions only in tests)
+- ✗ NO test logic (business logic only)
+-
+- 4.  Configuration (config/androidCaps.ts)
+- ─────────────────────────────────────
+- - Defines Appium capabilities for Android
+- - Reads from environment variables
+- - Server hostname, port, path settings
+-
+- Environment Variables:
+- PLATFORM_NAME → 'Android' (default)
+- AUTOMATION_NAME → 'UIAutomator2' (default)
+- DEVICE_NAME → 'Android Emulator' (default)
+- APP_PACKAGE → 'com.saucelabs.mydemoapp.android' (default)
+- APP_ACTIVITY → '.MainActivity' (default)
+- APPIUM_PROTOCOL → 'http' (default)
+- APPIUM_HOST → 'localhost' (default)
+- APPIUM_PORT → 4723 (default)
+- APPIUM_PATH → '/' (default)
+-
+- 5.  Test Utilities (utils/)
+- ──────────────────────
+- - TEST_DATA: Test users and credentials
+- - APP_CONSTANTS: Timeout values and constants
+- - waitUntil(): Poll a condition with timeout
+- - delay(): Simple sleep function
+-
+- ═══════════════════════════════════════════════════════════════════
+- TEST EXECUTION FLOW
+- ═══════════════════════════════════════════════════════════════════
+-
+- When a test runs:
+-
+- 1.  Playwright loads testFixtures
+- 2.  Driver fixture is instantiated
+- 3.  DeviceConnector.connect() is called
+- 4.  WebdriverIO connects to Appium server
+- 5.  Appium launches the app on the device/emulator
+- 6.  Driver instance passed to test via { driver } parameter
+- 7.  Test creates page objects: new LoginScreen(driver)
+- 8.  Test calls page object methods: await loginScreen.login(...)
+- 9.  After test completes, DeviceConnector.disconnect() is called
+- 10. Appium session is terminated
+-
+- ═══════════════════════════════════════════════════════════════════
+- RUNNING TESTS
+- ═══════════════════════════════════════════════════════════════════
+-
+- Prerequisites:
+- ✓ Appium server running: appium
+- ✓ Android Emulator running or device connected
+- ✓ Node modules installed: npm install
+-
+- Run all tests:
+- $ npx playwright test
+-
+- Run specific test:
+- $ npx playwright test scenario1.login.spec.ts
+-
+- Run in debug mode:
+- $ npx playwright test --debug
+-
+- Run with UI mode (watch):
+- $ npx playwright test --ui
+-
+- View test report:
+- $ npx playwright show-report
+-
+- ═══════════════════════════════════════════════════════════════════
+- BEST PRACTICES
+- ═══════════════════════════════════════════════════════════════════
+-
+- ✓ One test = one scenario
+- ✓ Use meaningful method names in page objects
+- ✓ Keep test code concise and readable
+- ✓ Move all selectors to page objects
+- ✓ Use fixtures for driver management
+- ✓ No assertions in page objects
+- ✓ Use descriptive test names
+- ✓ Clean up after each test (fixture handles this)
+- ✓ Use environment variables for configuration
+- ✓ Handle waits properly (waitForDisplayed, pause, etc.)
+-
+- ✗ Don't use Playwright's page object (mobile ≠ web)
+- ✗ Don't hardcode selectors in tests
+- ✗ Don't mix multiple scenarios in one test
+- ✗ Don't ignore timeouts
+- ✗ Don't forget to add pauses after actions that cause UI transitions
+-
+- ═══════════════════════════════════════════════════════════════════
+- EXTENDING THE FRAMEWORK
+- ═══════════════════════════════════════════════════════════════════
+-
+- Adding a new page object:
+-
+- 1.  Create new file in pages/: e.g., CheckoutScreen.ts
+- 2.  Extend BasePage class
+- 3.  Define locators as private properties
+- 4.  Add action methods (click, setValue, etc.)
+- 5.  Export in pages/index.ts
+- 6.  Use in tests: new CheckoutScreen(driver)
+-
+- Example:
+- ```typescript
+
+  ```
+- export class CheckoutScreen extends BasePage {
+- private firstNameInput = '//android.widget.EditText[@content-desc="First Name"]';
+-
+- async enterFirstName(name: string): Promise<void> {
+-     await this.setValue(this.firstNameInput, name);
+- }
+- }
+- ```
+
+  ```
+-
+- ═══════════════════════════════════════════════════════════════════
+- TROUBLESHOOTING
+- ═══════════════════════════════════════════════════════════════════
+-
+- Problem: "Device not connected"
+- Solution: Ensure Appium server is running and device/emulator is ready
+-
+- Problem: "Element not found"
+- Solution: Check selector in Appium Inspector, add proper waits
+-
+- Problem: "Test timeout"
+- Solution: Increase timeout in playwright.config.ts or use explicit waits
+-
+- Problem: "Element not displayed"
+- Solution: Add pause() before interaction to let UI settle
+-
+- ═══════════════════════════════════════════════════════════════════
+  \*/
+
+export {};
